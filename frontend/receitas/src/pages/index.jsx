@@ -1,27 +1,23 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import api from '../services/api'
 import './style.css'
 
 function Home() {
     const [receitas, setReceitas] = useState([]);
-
     const [form, setForm] = useState({
         nome: "",
         descricao: "",
         categoria: "",
         modo_preparo: "",
     });
-
     const [ingredientes, setIngredientes] = useState([
         { nome: "", quantidade: "", unidade: "" },
     ]);
 
     async function getReceitas() {
         const response = await api.get("/receitas");
-        console.log(response.data);
         setReceitas(response.data);
     }
-
 
     useEffect(() => {
         getReceitas();
@@ -29,8 +25,8 @@ function Home() {
 
     async function createReceita(e) {
         e.preventDefault();
-
-        await api.post("/receitas", {
+        
+        const payload = {
             nome: form.nome,
             descricao: form.descricao,
             categoria: form.categoria,
@@ -39,9 +35,12 @@ function Home() {
                 quantidade: Number(i.quantidade),
                 unidade: i.unidade
             })),
-            modo_preparo: [form.modo_preparo],
-        });
+            modo_preparo: form.modo_preparo.split('\n').filter(line => line.trim() !== ""),
+        };
 
+        await api.post("/receitas", payload);
+        setForm({ nome: "", descricao: "", categoria: "", modo_preparo: "" });
+        setIngredientes([{ nome: "", quantidade: "", unidade: "" }]);
         getReceitas();
     }
 
@@ -64,59 +63,55 @@ function Home() {
         setIngredientes([...ingredientes, { nome: "", quantidade: "", unidade: "" }]);
     }
 
-    function removeIngrediente(index) {
-        const novos = ingredientes.filter((_, i) => i !== index);
-        setIngredientes(novos);
-    }
-
     return (
         <div className="container">
             <h1>Receitas Gourmet</h1>
 
-            {/* FORM */}
             <form onSubmit={createReceita} className="form">
-                <input name="nome" placeholder="Nome" value={form.nome} onChange={handleChange} />
-                <input name="descricao" placeholder="Descrição" value={form.descricao} onChange={handleChange} />
-                <input name="categoria" placeholder="Categoria" value={form.categoria} onChange={handleChange} />
+                <input name="nome" placeholder="Nome" value={form.nome} onChange={handleChange} required />
+                <input name="descricao" placeholder="Descrição" value={form.descricao} onChange={handleChange} required />
+                <input name="categoria" placeholder="Categoria" value={form.categoria} onChange={handleChange} required />
 
                 <textarea
                     name="modo_preparo"
-                    placeholder="Modo de preparo"
+                    placeholder="Modo de preparo (um por linha)"
                     value={form.modo_preparo}
                     onChange={handleChange}
+                    required
                 />
 
                 <h3>Ingredientes</h3>
-
                 {ingredientes.map((ing, index) => (
                     <div key={index} className="ingrediente">
                         <input
-                            placeholder="Nome"
+                            placeholder="Ingrediente"
                             value={ing.nome}
                             onChange={(e) => handleIngredienteChange(index, "nome", e.target.value)}
+                            required
                         />
                         <input
+                            type="number"
                             placeholder="Qtd"
                             value={ing.quantidade}
                             onChange={(e) => handleIngredienteChange(index, "quantidade", e.target.value)}
+                            required
                         />
                         <input
                             placeholder="Unidade"
                             value={ing.unidade}
                             onChange={(e) => handleIngredienteChange(index, "unidade", e.target.value)}
+                            required
                         />
                     </div>
                 ))}
 
                 <button type="button" onClick={addIngrediente}>Adicionar ingrediente</button>
-
-                <button type="submit">Cadastrar</button>
+                <button type="submit">Cadastrar Receita</button>
             </form>
 
-            {/* LISTA */}
             <div className="lista">
-                {receitas.map((receita, index) => (
-                    <div key={index} className="card">
+                {receitas.map((receita) => (
+                    <div key={receita.id} className="card">
                         <h2>{receita.nome}</h2>
                         <p>{receita.descricao}</p>
                         <p><strong>Categoria:</strong> {receita.categoria}</p>
@@ -131,7 +126,11 @@ function Home() {
                         </ul>
 
                         <h4>Modo de preparo:</h4>
-                        <p>{receita.modo_preparo?.join(", ")}</p>
+                        <ol>
+                            {receita.modo_preparo?.map((passo, i) => (
+                                <li key={i}>{passo}</li>
+                            ))}
+                        </ol>
 
                         <button onClick={() => deleteReceita(receita.id)}>Apagar</button>
                     </div>
