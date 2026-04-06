@@ -1,6 +1,6 @@
-from fastapi import FastAPI, HTTPException, status, Response, Depends
+from fastapi import FastAPI, HTTPException, status, Response
 from pydantic import BaseModel
-from typing import List, Optional, Any
+from typing import List, Optional
 from fastapi.middleware.cors import CORSMiddleware
 
 class Ingrediente(BaseModel):
@@ -26,6 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# IDs adicionados dentro do objeto para o Front-end conseguir identificar cada item
 receitas = {
     1: {
         "id": 1,
@@ -50,73 +51,130 @@ receitas = {
         "modo_preparo": ["Tempere o salmão", "Grelhe o peixe", "Reduza o molho"]
     },
     3: {
-      "nome": "Espaguete à Carbonara",
-      "descricao": "Clássico italiano preparado com ovos, queijo pecorino e guanciale.",
-      "categoria": "Prato Principal",
-      "ingredientes": [
-        {"nome": "Espaguete", "quantidade": 200, "unidade": "g"},
-        {"nome": "Gema de ovo", "quantidade": 3, "unidade": "unidades"},
-        {"nome": "Pancetta ou Bacon", "quantidade": 100, "unidade": "g"},
-        {"nome": "Queijo Parmesão", "quantidade": 50, "unidade": "g"},
-        {"nome": "Pimenta-do-reino", "quantidade": 1, "unidade": "pitada"}
-      ],
-      "modo_preparo": [
-        "Cozinhe a massa em água salgada.",
-        "Frite o bacon até ficar crocante.",
-        "Misture as gemas com o queijo e pimenta.",
-        "Adicione a massa à frigideira do bacon (fogo desligado).",
-        "Despeje a mistura de ovos e mexa rápido para criar um creme."
-      ]
+        "id": 3,
+        "nome": "Filé Mignon ao Molho de Vinho",
+        "descricao": "Medalhões suculentos com redução de vinho tinto e ervas.",
+        "categoria": "Prato Principal",
+        "ingredientes": [
+            {"nome": "Filé Mignon", "quantidade": 400, "unidade": "g"},
+            {"nome": "Vinho Tinto Seco", "quantidade": 200, "unidade": "ml"},
+            {"nome": "Manteiga", "quantidade": 2, "unidade": "colheres"}
+        ],
+        "modo_preparo": ["Sele a carne", "Adicione o vinho na frigideira", "Deixe reduzir", "Finalize com manteiga"]
     },
     4: {
-      "nome": "Petit Gâteau de Chocolate",
-      "descricao": "Bolinho de chocolate com recheio cremoso servido quente.",
-      "categoria": "Sobremesa",
-      "ingredientes": [
-        {"nome": "Chocolate meio amargo", "quantidade": 100, "unidade": "g"},
-        {"nome": "Manteiga", "quantidade": 50, "unidade": "g"},
-        {"nome": "Açúcar", "quantidade": 2, "unidade": "colheres"},
-        {"nome": "Ovo", "quantidade": 1, "unidade": "unidade"},
-        {"nome": "Farinha de trigo", "quantidade": 2, "unidade": "colheres"}
-      ],
-      "modo_preparo": [
-        "Derreta o chocolate com a manteiga.",
-        "Bata o ovo com o açúcar até clarear.",
-        "Misture o chocolate e adicione a farinha suavemente.",
-        "Unte forminhas e asse em forno alto (200°C) por 7 minutos.",
-        "O centro deve estar mole e as bordas firmes."
-      ]
+        "id": 4,
+        "nome": "Bruschetta Italiana",
+        "descricao": "Pão tostado com tomates frescos, alho e manjericão.",
+        "categoria": "Entrada",
+        "ingredientes": [
+            {"nome": "Pão Italiano", "quantidade": 4, "unidade": "fatias"},
+            {"nome": "Tomate", "quantidade": 2, "unidade": "unidades"},
+            {"nome": "Azeite", "quantidade": 3, "unidade": "colheres"}
+        ],
+        "modo_preparo": ["Toste o pão", "Esfregue alho no pão", "Pique os tomates", "Tempere e coloque sobre o pão"]
     },
     5: {
-      "nome": "Ceviche Clássico",
-      "descricao": "Peixe branco marinado no limão com cebola roxa e coentro.",
-      "categoria": "Entrada",
-      "ingredientes": [
-        {"nome": "Filé de Tilápia", "quantidade": 300, "unidade": "g"},
-        {"nome": "Limão", "quantidade": 3, "unidade": "unidades"},
-        {"nome": "Cebola Roxa", "quantidade": 0.5, "unidade": "unidade"},
-        {"nome": "Coentro picado", "quantidade": 1, "unidade": "colher"},
-        {"nome": "Pimenta dedo-de-moça", "quantidade": 1, "unidade": "unidade"}
-      ],
-      "modo_preparo": [
-        "Corte o peixe em cubos pequenos.",
-        "Corte a cebola em tiras bem finas.",
-        "Misture o peixe, a cebola e a pimenta.",
-        "Adicione o suco de limão e o coentro.",
-        "Deixe marinar por 5 minutos na geladeira e sirva."
-      ]
-  }
+        "id": 5,
+        "nome": "Penne ao Pesto",
+        "descricao": "Massa grano duro com molho artesanal de manjericão e nozes.",
+        "categoria": "Prato Principal",
+        "ingredientes": [
+            {"nome": "Macarrão Penne", "quantidade": 250, "unidade": "g"},
+            {"nome": "Manjericão", "quantidade": 1, "unidade": "maço"},
+            {"nome": "Azeite", "quantidade": 100, "unidade": "ml"}
+        ],
+        "modo_preparo": ["Cozinhe a massa", "Bata o manjericão com azeite e nozes", "Misture tudo", "Sirva com queijo"]
+    },
+    6: {
+        "id": 6,
+        "nome": "Cheesecake de Frutas Vermelhas",
+        "descricao": "Sobremesa cremosa com calda de morango e amora.",
+        "categoria": "Sobremesa",
+        "ingredientes": [
+            {"nome": "Cream Cheese", "quantidade": 300, "unidade": "g"},
+            {"nome": "Biscoito Maizena", "quantidade": 150, "unidade": "g"},
+            {"nome": "Geleia de Morango", "quantidade": 100, "unidade": "g"}
+        ],
+        "modo_preparo": ["Truture o biscoito", "Misture com manteiga", "Adicione o creme", "Leve para gelar"]
+    },
+    7: {
+        "id": 7,
+        "nome": "Ceviche de Tilápia",
+        "descricao": "Peixe branco marinado no limão com cebola roxa.",
+        "categoria": "Entrada",
+        "ingredientes": [
+            {"nome": "Tilápia", "quantidade": 300, "unidade": "g"},
+            {"nome": "Limão", "quantidade": 4, "unidade": "unidades"},
+            {"nome": "Cebola Roxa", "quantidade": 1, "unidade": "unidade"}
+        ],
+        "modo_preparo": ["Corte o peixe em cubos", "Fatie a cebola", "Misture com limão e sal", "Deixe marinar"]
+    },
+    8: {
+        "id": 8,
+        "nome": "Espaguete à Carbonara",
+        "descricao": "Receita original com ovos, queijo pecorino e guanciale.",
+        "categoria": "Prato Principal",
+        "ingredientes": [
+            {"nome": "Espaguete", "quantidade": 200, "unidade": "g"},
+            {"nome": "Gema de Ovo", "quantidade": 3, "unidade": "unidades"},
+            {"nome": "Bacon", "quantidade": 100, "unidade": "g"}
+        ],
+        "modo_preparo": ["Frite o bacon", "Cozinhe a massa", "Misture gemas e queijo", "Misture tudo fora do fogo"]
+    },
+    9: {
+        "id": 9,
+        "nome": "Petit Gâteau",
+        "descricao": "Bolinho de chocolate com interior líquido.",
+        "categoria": "Sobremesa",
+        "ingredientes": [
+            {"nome": "Chocolate Amargo", "quantidade": 100, "unidade": "g"},
+            {"nome": "Manteiga", "quantidade": 50, "unidade": "g"},
+            {"nome": "Ovos", "quantidade": 2, "unidade": "unidades"}
+        ],
+        "modo_preparo": ["Derreta o chocolate", "Bata ovos e açúcar", "Asse por apenas 8 minutos"]
+    },
+    10: {
+        "id": 10,
+        "nome": "Risoto de Alho Poró",
+        "descricao": "Risoto vegetariano leve e muito aromático.",
+        "categoria": "Prato Principal",
+        "ingredientes": [
+            {"nome": "Arroz Arbóreo", "quantidade": 1, "unidade": "xícara"},
+            {"nome": "Alho Poró", "quantidade": 1, "unidade": "unidade"},
+            {"nome": "Caldo de Legumes", "quantidade": 1, "unidade": "litro"}
+        ],
+        "modo_preparo": ["Refogue o alho poró", "Adicione o arroz", "Vá colocando o caldo aos poucos", "Mexa sempre"]
+    },
+    11: {
+        "id": 11,
+        "nome": "Dadinho de Tapioca",
+        "descricao": "Dadinhos fritos servidos com geleia de pimenta.",
+        "categoria": "Entrada",
+        "ingredientes": [
+            {"nome": "Tapioca Granulada", "quantidade": 250, "unidade": "g"},
+            {"nome": "Queijo Coalho", "quantidade": 250, "unidade": "g"},
+            {"nome": "Leite Quente", "quantidade": 500, "unidade": "ml"}
+        ],
+        "modo_preparo": ["Misture tudo", "Deixe esfriar", "Corte em cubos", "Frite ou asse"]
+    },
+    12: {
+        "id": 12,
+        "nome": "Guacamole Clássica",
+        "descricao": "Dip de abacate mexicano com coentro e limão.",
+        "categoria": "Entrada",
+        "ingredientes": [
+            {"nome": "Abacate", "quantidade": 1, "unidade": "unidade"},
+            {"nome": "Tomate", "quantidade": 1, "unidade": "unidade"},
+            {"nome": "Coentro", "quantidade": 1, "unidade": "maço"}
+        ],
+        "modo_preparo": ["Amasse o abacate", "Pique o tomate e cebola", "Misture limão e temperos"]
+    }
 }
 
 @app.get("/receitas")
 async def get_receitas():
     return list(receitas.values())
-
-@app.get("/receitas/{receitas_id}")
-async def get_receita_id(receitas_id: int):
-    if receitas_id in receitas:
-        return receitas[receitas_id]
-    raise HTTPException(status_code=404, detail="Receita não encontrada")
 
 @app.post("/receitas", status_code=status.HTTP_201_CREATED)
 async def post_receitas(receita: ReceitasGourmet):
@@ -124,14 +182,6 @@ async def post_receitas(receita: ReceitasGourmet):
     receita.id = next_id
     receitas[next_id] = receita.dict()
     return receitas[next_id]
-
-@app.put("/receitas/{receitas_id}")
-async def put_receitas(receitas_id: int, receita: ReceitasGourmet):
-    if receitas_id in receitas:
-        receita.id = receitas_id
-        receitas[receitas_id] = receita.dict()
-        return receitas[receitas_id]
-    raise HTTPException(status_code=404, detail="Receita não encontrada")
 
 @app.delete("/receitas/{receitas_id}")
 async def delete_receita(receitas_id: int):

@@ -35,18 +35,28 @@ function Home() {
                 quantidade: Number(i.quantidade),
                 unidade: i.unidade
             })),
+            // Transforma o texto do textarea em uma lista de strings (uma por linha)
             modo_preparo: form.modo_preparo.split('\n').filter(line => line.trim() !== ""),
         };
 
-        await api.post("/receitas", payload);
-        setForm({ nome: "", descricao: "", categoria: "", modo_preparo: "" });
-        setIngredientes([{ nome: "", quantidade: "", unidade: "" }]);
-        getReceitas();
+        try {
+            await api.post("/receitas", payload);
+            setForm({ nome: "", descricao: "", categoria: "", modo_preparo: "" });
+            setIngredientes([{ nome: "", quantidade: "", unidade: "" }]);
+            getReceitas();
+        } catch (error) {
+            console.error("Erro ao criar:", error);
+        }
     }
 
     async function deleteReceita(id) {
-        await api.delete(`/receitas/${id}`);
-        getReceitas();
+        if (!id) return alert("Erro: ID da receita não encontrado.");
+        try {
+            await api.delete(`/receitas/${id}`);
+            getReceitas();
+        } catch (error) {
+            console.error("Erro ao deletar:", error);
+        }
     }
 
     function handleChange(e) {
@@ -74,7 +84,7 @@ function Home() {
 
                 <textarea
                     name="modo_preparo"
-                    placeholder="Modo de preparo (um por linha)"
+                    placeholder="Modo de preparo (um passo por linha)"
                     value={form.modo_preparo}
                     onChange={handleChange}
                     required
@@ -84,7 +94,7 @@ function Home() {
                 {ingredientes.map((ing, index) => (
                     <div key={index} className="ingrediente">
                         <input
-                            placeholder="Ingrediente"
+                            placeholder="Nome"
                             value={ing.nome}
                             onChange={(e) => handleIngredienteChange(index, "nome", e.target.value)}
                             required
@@ -97,7 +107,7 @@ function Home() {
                             required
                         />
                         <input
-                            placeholder="Unidade"
+                            placeholder="Unid"
                             value={ing.unidade}
                             onChange={(e) => handleIngredienteChange(index, "unidade", e.target.value)}
                             required
@@ -105,34 +115,32 @@ function Home() {
                     </div>
                 ))}
 
-                <button type="button" onClick={addIngrediente}>Adicionar ingrediente</button>
-                <button type="submit">Cadastrar Receita</button>
+                <button type="button" onClick={addIngrediente}>+ Ingrediente</button>
+                <button type="submit">Cadastrar</button>
             </form>
 
             <div className="lista">
                 {receitas.map((receita) => (
                     <div key={receita.id} className="card">
                         <h2>{receita.nome}</h2>
+                        <p><strong>{receita.categoria}</strong></p>
                         <p>{receita.descricao}</p>
-                        <p><strong>Categoria:</strong> {receita.categoria}</p>
 
                         <h4>Ingredientes:</h4>
                         <ul>
                             {receita.ingredientes?.map((ing, i) => (
-                                <li key={i}>
-                                    {ing.nome} - {ing.quantidade} {ing.unidade}
-                                </li>
+                                <li key={i}>{ing.nome}: {ing.quantidade}{ing.unidade}</li>
                             ))}
                         </ul>
 
-                        <h4>Modo de preparo:</h4>
+                        <h4>Preparo:</h4>
                         <ol>
                             {receita.modo_preparo?.map((passo, i) => (
                                 <li key={i}>{passo}</li>
                             ))}
                         </ol>
 
-                        <button onClick={() => deleteReceita(receita.id)}>Apagar</button>
+                        <button className="delete-btn" onClick={() => deleteReceita(receita.id)}>Apagar</button>
                     </div>
                 ))}
             </div>
